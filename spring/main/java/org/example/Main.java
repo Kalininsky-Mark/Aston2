@@ -100,7 +100,7 @@ public class Main implements CommandLineRunner {
             String email = userService.getById(id).getEmail();
             userService.delete(id);
             System.out.println("Удалён: " + id);
-            publisher.publishCreated(email);
+            publisher.publishDeleted(email);
         } catch (UserNotFoundException e) {
             System.out.println("Пользователь с id=" + id + " не найден");
         }
