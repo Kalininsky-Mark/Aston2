@@ -32,24 +32,4 @@ public class NotificationController {
         return ResponseEntity.accepted()
                 .body(Map.of("status", "accepted"));
     }
-
-//    public static class EmailSendResponse {
-//        private final String status;
-//        private final String email;
-//        private final String operation;
-//
-//        public EmailSendResponse(String status, String email, String operation) {
-//            this.status = status;
-//            this.email = email;
-//            this.operation = operation;
-//        }
-//
-//        public EmailSendResponse(String status, String message) {
-//            this(status, null, null);
-//        }
-//
-//        public String getStatus() { return status; }
-//        public String getEmail() { return email; }
-//        public String getOperation() { return operation; }
-//    }
 }
