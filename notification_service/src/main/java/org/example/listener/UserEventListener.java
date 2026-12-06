@@ -21,6 +21,6 @@ public class UserEventListener {
     @KafkaListener(topics = "${app.kafka.topic:user-events}", groupId = "notification-service")
     public void handle(UserEventDto event) {
         log.info("Получено событие из Kafka: {}", event);
-        notificationService.send(event);
+        notificationService.send(event.getOperation(), event.getEmail());
     }
 }

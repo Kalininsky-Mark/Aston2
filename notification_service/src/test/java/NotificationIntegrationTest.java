@@ -1,5 +1,5 @@
+import org.example.dto.EmailSendRequest;
 import org.example.dto.Operation;
-import org.example.dto.UserEventDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -7,6 +7,8 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.test.context.EmbeddedKafka;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,22 +21,23 @@ class NotificationIntegrationTest {
 
     @Test
     void restEndpointSendsEmail() {
-        UserEventDto event = new UserEventDto(Operation.DELETE, "a@b.ru");
+        EmailSendRequest request = new EmailSendRequest(Operation.DELETE, "a@b.ru");
 
-        ResponseEntity<String> response = restTemplate.postForEntity(
-                "/api/notifications/email", event, String.class);
+        ResponseEntity<Map> response = restTemplate.postForEntity(
+                "/api/notifications/email", request, Map.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).contains("sent");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(response.getBody()).containsKey("status");
     }
 
     @Test
     void invalidEmailReturnsBadRequest() {
-        UserEventDto event = new UserEventDto(Operation.CREATE, "");
+        EmailSendRequest request = new EmailSendRequest(Operation.CREATE, "");
 
-        ResponseEntity<String> response = restTemplate.postForEntity(
-                "/api/notifications/email", event, String.class);
+        ResponseEntity<Map> response = restTemplate.postForEntity(
+                "/api/notifications/email", request, Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).containsKey("message");
     }
 }

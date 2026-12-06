@@ -1,5 +1,6 @@
 package org.example.service;
 
+import org.example.dto.Operation;
 import org.example.dto.UserEventDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,22 +17,18 @@ public class NotificationService {
         this.mailSender = mailSender;
     }
 
-    public void send(UserEventDto event) {
-        if (event == null || event.getEmail() == null || event.getEmail().isBlank()) {
-            log.warn("Пропущено событие без email: {}", event);
-            return;
-        }
-        if (event.getOperation() == null) {
-            log.warn("Пропущено событие без operation: {}", event);
+    public void send(Operation operation, String email) {
+        if (operation == null || email == null || email.isBlank()) {
+            log.warn("Пропущено событие без email или operation: {} {}", operation, email);
             return;
         }
 
-        String text = switch (event.getOperation()) {
+        String text = switch (operation) {
             case CREATE -> "Здравствуйте! Ваш аккаунт на сайте ваш сайт был успешно создан.";
             case DELETE -> "Здравствуйте! Ваш аккаунт был удалён.";
         };
 
-        mailSender.send(event, text);
-        log.info("Уведомление обработано: {} -> {}", event.getOperation(), event.getEmail());
+        mailSender.send(email, "Уведомление", text);
+        log.info("Уведомление обработано: {} -> {}", operation, email);
     }
 }
