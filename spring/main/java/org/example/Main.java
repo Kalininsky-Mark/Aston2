@@ -4,6 +4,7 @@ import org.example.customException.UserNotFoundException;
 import org.example.dto.CreateUserRequest;
 import org.example.dto.UpdateUserRequest;
 import org.example.dto.UserResponse;
+import org.example.kafka.UserEventPublisher;
 import org.example.service.UserService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -18,10 +19,12 @@ public class Main implements CommandLineRunner {
 
     private final UserService userService;
     private final ConfigurableApplicationContext context;
+    private final UserEventPublisher publisher;
 
-    public Main(UserService userService, ConfigurableApplicationContext context) {
+    public Main(UserService userService, ConfigurableApplicationContext context, UserEventPublisher publisher) {
         this.userService = userService;
         this.context = context;
+        this.publisher = publisher;
     }
 
     public static void main(String[] args) {
@@ -73,14 +76,14 @@ public class Main implements CommandLineRunner {
         System.out.print(prompt);
         while (!scanner.hasNextInt()) {
             System.out.print("Введите число: ");
-            scanner.next(); // выбросить мусор, иначе бесконечный цикл
+            scanner.next();
         }
         return scanner.nextInt();
     }
 
     private void addUser(Scanner scanner) {
         System.out.print("Введите имя: ");
-        String name = scanner.next(); // next() — до пробела; если имена из двух слов нужны — nextLine()
+        String name = scanner.next();
         System.out.print("Введите возраст: ");
         int age = readInt(scanner, "");
         System.out.print("Введите email: ");
@@ -88,13 +91,16 @@ public class Main implements CommandLineRunner {
 
         UserResponse created = userService.create(new CreateUserRequest(name, email, age));
         System.out.println("Добавлен: " + created);
+        publisher.publishCreated(created.getEmail());
     }
 
     private void deleteUser(Scanner scanner) {
         int id = readInt(scanner, "Введите Id: ");
         try {
+            String email = userService.getById(id).getEmail();
             userService.delete(id);
             System.out.println("Удалён: " + id);
+            publisher.publishDeleted(email);
         } catch (UserNotFoundException e) {
             System.out.println("Пользователь с id=" + id + " не найден");
         }
