@@ -1,13 +1,20 @@
 package org.example.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
+@Schema(description = "Пользователь")
 public class UserResponse {
 
+    @Schema(description = "Идентификатор", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
     private int id;
+    @Schema(description = "Имя пользователя", example = "Иван")
     private String name;
+    @Schema(description = "Email пользователя", example = "ivan@example.com")
     private String email;
+    @Schema(description = "Возраст пользователя", example = "30")
     private int age;
+    @Schema(description = "Дата и время создания пользователя", example = "2026-12-12T10:15:30")
     private LocalDateTime created_at;
 
 

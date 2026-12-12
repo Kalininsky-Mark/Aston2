@@ -22,3 +22,10 @@ spring:
 app:
   kafka:
     topic: user-events
+
+springdoc:
+  swagger-ui:
+    try-it-out-enabled: true
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

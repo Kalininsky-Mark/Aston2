@@ -1,15 +1,20 @@
 package org.example.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+@Schema(description = "Запрос на создание пользователя (все поля обязательны)")
 public class CreateUserRequest {
 
+    @Schema(description = "Имя пользователя", example = "Иван")
     @NotBlank
     private String name;
+    @Schema(description = "Email пользователя", example = "ivan@example.com")
     @NotBlank @Email
     private String email;
+    @Schema(description = "Возраст пользователя", example = "30")
     @NotNull
     private int age;
 
