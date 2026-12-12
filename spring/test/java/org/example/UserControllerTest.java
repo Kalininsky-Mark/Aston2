@@ -1,3 +1,5 @@
+package org.example;
+
 import org.example.service.UserService;
 import org.example.customException.UserNotFoundException;
 import org.example.dto.CreateUserRequest;
@@ -5,15 +7,16 @@ import org.example.dto.UserResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.MediaType;
 import org.example.web.UserController;
-
-
+import org.example.assembler.UserModelAssembler;
+import org.springframework.context.annotation.Import;
 import java.time.LocalDateTime;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -22,7 +25,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(UserController.class)
-@ActiveProfiles("org/example/test")
+@ActiveProfiles("test")
+@Import(UserModelAssembler.class)
+@ComponentScan(excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value = Main.class))
 class UserControllerTest {
 
     @Autowired
@@ -40,7 +45,9 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.name").value("Anna"))
                 .andExpect(jsonPath("$.email").value("anna@mail.ru"))
                 .andExpect(jsonPath("$.age").isNumber())
-                .andExpect(jsonPath("$.id").isNumber());
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$._links.self.href").value("/api/users/1"))
+                .andExpect(jsonPath("$._links.collection.href").value("/api/users"));
     }
 
     @Test
@@ -62,7 +69,9 @@ class UserControllerTest {
                                 {"name":"boris","email":"boris@mail.ru"}"""))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(2))
-                .andExpect(jsonPath("$.age").value(10));
+                .andExpect(jsonPath("$.age").value(10))
+                .andExpect(jsonPath("$._links.self.href").value("/api/users/2"))
+                .andExpect(jsonPath("$._links.collection.href").value("/api/users"));
     }
 
     @Test

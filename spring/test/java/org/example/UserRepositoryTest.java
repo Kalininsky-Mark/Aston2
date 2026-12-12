@@ -1,8 +1,11 @@
+package org.example;
+
 import org.example.entities.User;
-import org.example.mapper.UserMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.ActiveProfiles;
 import org.example.repository.UserRepository;
 
@@ -11,13 +14,12 @@ import java.util.Optional;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 @DataJpaTest()
-@ActiveProfiles("org/example/test")
+@ActiveProfiles("test")
+@ComponentScan(excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value = Main.class))
 class UserRepositoryTest {
 
     @Autowired
     UserRepository userRepository;
-    @Autowired
-    UserMapper userMapper;
 
     @Test
     void saveAndRead_roundTrip() {
